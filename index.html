@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Wanita Spesial — Animasi Kartun Interaktif</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Dancing Script (Judul/Nama) & Quicksand (Isi Pesan) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sage: {
+                            light: '#F2F9F5',
+                            soft: '#D5EDE0',
+                            main: '#A8D5BA',
+                            medium: '#7BB896',
+                            dark: '#234935',
+                            muted: '#4A6B58',
+                            gold: '#E5C17B'
+                        }
+                    },
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        sans: ['"Quicksand"', 'sans-serif']
+                    },
+                    animation: {
+                        'spin-slow': 'spin 9s linear infinite',
+                        'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
+                        'float': 'floatSlow 5s ease-in-out infinite',
+                        'shimmer': 'shimmerSweep 3.5s infinite'
+                    },
+                    keyframes: {
+                        pulseSoft: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '0.85' },
+                            '50%': { transform: 'scale(1.08)', opacity: '1' }
+                        },
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        shimmerSweep: {
+                            '0%': { transform: 'translateX(-150%) skewX(-20deg)' },
+                            '50%, 100%': { transform: 'translateX(250%) skewX(-20deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 20%, #F2F9F5 0%, #E4F3EA 55%, #D5EDE0 100%);
+            color: #234935;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================================================
+           ANIMASI BAGIAN TUBUH KARAKTER KARTUN SVG (RIGGING CSS)
+           ========================================================= */
+        
+        /* 1. Kepala miring ramah mengikuti irama napas */
+        .chibi-head-group {
+            transform-origin: 120px 155px;
+            animation: headTilt 3.6s ease-in-out infinite;
+        }
+        @keyframes headTilt {
+            0%, 100% { transform: rotate(-3deg) translateY(0px); }
+            50% { transform: rotate(3.5deg) translateY(-3px); }
+        }
+
+        /* 2. Mata berkedip alami setiap beberapa detik */
+        .chibi-eyes-open {
+            transform-origin: 120px 105px;
+            animation: eyeBlink 4.2s infinite;
+        }
+        @keyframes eyeBlink {
+            0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+            46%, 94% { transform: scaleY(0.08); }
+        }
+
+        /* 3. Tangan kanan melambai menyapa dengan imut */
+        .chibi-waving-arm {
+            transform-origin: 68px 185px;
+            animation: waveHand 1.4s ease-in-out infinite;
+        }
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-16deg); }
+            50% { transform: rotate(8deg); }
+            75% { transform: rotate(-12deg); }
+        }
+
+        /* 4. Badan bernapas halus */
+        .chibi-body-group {
+            transform-origin: 120px 230px;
+            animation: bodyBreath 3.6s ease-in-out infinite;
+        }
+        @keyframes bodyBreath {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.02) translateY(-1.5px); }
+        }
+
+        /* 5. Rona pipi merona lembut */
+        .chibi-blush {
+            animation: blushGlow 2.8s ease-in-out infinite;
+        }
+        @keyframes blushGlow {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.8; }
+        }
+
+        /* 6. Hati & kilau melayang di sekitar kartun */
+        .float-heart-left {
+            animation: floatHeartL 2.6s ease-in-out infinite;
+        }
+        .float-heart-right {
+            animation: floatHeartR 3.1s ease-in-out infinite 0.7s;
+        }
+        @keyframes floatHeartL {
+            0%, 100% { transform: translate(0, 0) scale(0.9); opacity: 0.5; }
+            50% { transform: translate(-6px, -10px) scale(1.15); opacity: 1; }
+        }
+        @keyframes floatHeartR {
+            0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.4; }
+            50% { transform: translate(7px, -12px) scale(1.1); opacity: 1; }
+        }
+
+        /* Transisi Layar Preloader & Kartu Utama */
+        .preloader-transition {
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s ease, transform 0.8s ease;
+        }
+        .preloader-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.04);
+        }
+        .reveal-stage {
+            opacity: 0;
+            transform: translateY(24px) scale(0.97);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-stage.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 213, 186, 0.6);
+        }
+        .sage-glow {
+            box-shadow: 0 20px 50px -12px rgba(123, 184, 150, 0.45), 0 0 25px rgba(168, 213, 186, 0.35);
+        }
+        .status-fade {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sage-main selection:text-sage-dark">
+
+    <!-- Canvas Partikel Latar Belakang -->
+    <canvas id="particleCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- ===================================================================== -->
+    <!-- FASE 1: LAYAR LOADING DENGAN KARTUN SVG BERGERAK HIDUP                -->
+    <!-- ===================================================================== -->
+    <div id="preloader" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 preloader-transition"
+         style="background: radial-gradient(circle at center, #F2F9F5 0%, #E4F3EA 55%, #CBE7D6 100%);">
+        
+        <div class="max-w-md w-full flex flex-col items-center text-center relative z-10">
+            
+            <!-- Bingkai Cincin Progress & Karakter Kartun SVG Bergerak -->
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center mb-6">
+                
+                <!-- Aura Cahaya Sage -->
+                <div class="absolute inset-3 rounded-full bg-gradient-to-tr from-sage-main/50 via-sage-soft/60 to-sage-gold/30 blur-xl animate-pulse-soft"></div>
+                
+                <!-- Cincin Putus-putus Berputar -->
+                <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 140 140">
+                    <circle cx="70" cy="70" r="66" fill="none" stroke="#BFE2CD" stroke-width="1.5" stroke-dasharray="4 6" />
+                    <circle cx="70" cy="70" r="66" fill="none" stroke="#7BB896" stroke-width="2.5" stroke-dasharray="70 345" stroke-linecap="round" />
+                </svg>
+
+                <!-- Cincin Progress 0% - 100% -->
+                <svg class="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] -rotate-90 drop-shadow-sm" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="4.5" />
+                    <circle id="circularProgressRing" cx="60" cy="60" r="54" fill="none" stroke="url(#sageRingGradient)" stroke-width="5.5" 
+                            stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round"
+                            class="transition-all duration-150 ease-out" />
+                    <defs>
+                        <linearGradient id="sageRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#A8D5BA" />
+                            <stop offset="60%" stop-color="#7BB896" />
+                            <stop offset="100%" stop-color="#E5C17B" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <!-- Lingkaran Utama Karakter Kartun SVG Bergerak -->
+                <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-white via-sage-light to-sage-soft shadow-lg border-2 border-white flex items-end justify-center overflow-hidden relative">
+                    
+                    <!-- ILUSTRASI KARTUN CHIBI BERGERAK (KODE SVG MURNI) -->
+                    <svg viewBox="0 0 240 240" class="w-full h-full relative z-10 select-none">
+                        <defs>
+                            <linearGradient id="hijabMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#988B86" />
+                                <stop offset="55%" stop-color="#837671" />
+                                <stop offset="100%" stop-color="#6B5F5A" />
+                            </linearGradient>
+                            <linearGradient id="shirtBlack" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#272D2A" />
+                                <stop offset="100%" stop-color="#161A18" />
+                            </linearGradient>
+                            <linearGradient id="skinTone" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FCD9C4" />
+                                <stop offset="100%" stop-color="#F3C1A5" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Ornamen Hati & Bintang Melayang di Latar Belakang -->
+                        <g class="float-heart-left">
+                            <path d="M44 66 C44 61, 37 59, 35 64 C33 59, 26 61, 26 66 C26 72, 35 77, 35 77 C35 77, 44 72, 44 66 Z" fill="#A8D5BA" stroke="#4A6B58" stroke-width="1.2"/>
+                        </g>
+                        <g class="float-heart-right">
+                            <path d="M202 56 L204.5 63.5 L212 66 L204.5 68.5 L202 76 L199.5 68.5 L192 66 L199.5 63.5 Z" fill="#E5C17B"/>
+                        </g>
+
+                        <!-- GRUP BADAN & SERAGAM -->
+                        <g class="chibi-body-group">
+                            <path d="M54 125 C48 64, 82 30, 120 30 C158 30, 192 64, 186 125 C184 156, 174 178, 166 194 L74 194 C66 178, 56 156, 54 125 Z" fill="url(#hijabMain)"/>
+                            <path d="M62 242 C64 185, 84 166, 120 166 C156 166, 176 185, 178 242 Z" fill="url(#shirtBlack)"/>
+                            <line x1="120" y1="168" x2="120" y2="242" stroke="#2D935C" stroke-width="2.5"/>
+                            
+                            <!-- Saku Dada & Badge Hijau -->
+                            <rect x="83" y="188" width="25" height="7" rx="2.5" fill="none" stroke="#2D935C" stroke-width="1.8"/>
+                            <line x1="87" y1="191.5" x2="104" y2="191.5" stroke="#A8D5BA" stroke-width="1.5" stroke-linecap="round"/>
+                            <rect x="83" y="199" width="25" height="5" rx="2" fill="#2D935C"/>
+
+                            <!-- Lengan Kiri (Terlipat manis + Aksen Strip Hijau + Jam Tangan Putih) -->
+                            <path d="M168 182 C182 195, 184 218, 165 224 L112 224 C105 224, 105 210, 112 210 L156 210 L154 190 Z" fill="#1D221F"/>
+                            <path d="M155 198 L176 194 L178 201 L156 205 Z" fill="#2D935C"/>
+                            <circle cx="173" cy="187" r="7.5" fill="#FFFFFF" stroke="#2D935C" stroke-width="1"/>
+                            <path d="M169 188 L173 182 L177 188 Z" fill="#D94E5D"/>
+                            <rect x="108" y="209" width="6" height="16" rx="2.5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+                            <ellipse cx="101" cy="217" rx="9" ry="7" fill="url(#skinTone)"/>
+
+                            <!-- LENGAN KANAN MELAMBAI MENYAPA -->
+                            <g class="chibi-waving-arm">
+                                <path d="M74 182 C54 176, 40 162, 36 144 C34 137, 46 134, 49 141 C53 154, 63 164, 78 168 Z" fill="#1D221F"/>
+                                <path d="M36 146 L49 142 L51 148 L38 152 Z" fill="#2D935C"/>
+                                <circle cx="40" cy="134" r="9" fill="url(#skinTone)"/>
+                                <ellipse cx="48" cy="135" rx="3.5" ry="2.5" transform="rotate(-20 48 135)" fill="url(#skinTone)"/>
+                            </g>
+
+                            <!-- Lipatan Syal Hijab Menjuntai di Bahu -->
+                            <path d="M68 134 Q120 178 172 134 Q158 180 120 183 Q82 180 68 134 Z" fill="#7A6D68"/>
+                            <path d="M84 156 Q120 174 156 156" fill="none" stroke="#645853" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- GRUP KEPALA & WAJAH -->
+                        <g class="chibi-head-group">
+                            <ellipse cx="120" cy="107" rx="45" ry="43" fill="url(#skinTone)"/>
+                            <path d="M73 106 C73 60, 167 60, 167 106 C158 72, 82 72, 73 106 Z" fill="#685C57"/>
+                            <path d="M75 104 C75 135, 92 152, 120 153 C148 152, 165 135, 165 104 C165 139, 146 158, 120 158 C94 158, 75 139, 75 104 Z" fill="#7A6D68"/>
+
+                            <!-- Alis Lembut -->
+                            <path d="M92 92 Q101 88 110 92" fill="none" stroke="#54443D" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M130 92 Q139 88 148 92" fill="none" stroke="#54443D" stroke-width="2.2" stroke-linecap="round"/>
+
+                            <!-- Mata Berbinar dengan Animasi Berkedip -->
+                            <g class="chibi-eyes-open">
+                                <ellipse cx="101" cy="105" rx="7" ry="8" fill="#231D1B"/>
+                                <circle cx="98.5" cy="102" r="2.8" fill="#FFFFFF"/>
+                                <circle cx="103.5" cy="107.5" r="1.3" fill="#FFFFFF"/>
+                                <path d="M93 101 Q101 95 109 101" fill="none" stroke="#231D1B" stroke-width="2" stroke-linecap="round"/>
+
+                                <ellipse cx="139" cy="105" rx="7" ry="8" fill="#231D1B"/>
+                                <circle cx="136.5" cy="102" r="2.8" fill="#FFFFFF"/>
+                                <circle cx="141.5" cy="107.5" r="1.3" fill="#FFFFFF"/>
+                                <path d="M131 101 Q139 95 147 101" fill="none" stroke="#231D1B" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- Rona Pipi Merah Muda -->
+                            <ellipse cx="89" cy="116" rx="7.5" ry="4.2" fill="#F28B8B" class="chibi-blush"/>
+                            <ellipse cx="151" cy="116" rx="7.5" ry="4.2" fill="#F28B8B" class="chibi-blush"/>
+
+                            <!-- Hidung Mungil & Senyum Manis -->
+                            <path d="M119 112 Q120 114 121 112" fill="none" stroke="#C98A70" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M110 121 Q120 130 130 121" fill="none" stroke="#B55858" stroke-width="2.6" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+
+                    <!-- Kilau Kaca Menyapu -->
+                    <div class="absolute inset-0 pointer-events-none overflow-hidden z-20">
+                        <div class="w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer"></div>
+                    </div>
+                </div>
+
+                <!-- Lencana Persentase (Font Quicksand) -->
+                <div class="absolute -bottom-2.5 px-4 py-0.5 rounded-full bg-white shadow-md border border-sage-main text-sage-dark font-bold text-xs sm:text-sm tabular-nums">
+                    <span id="ringPercentBadge">0%</span>
+                </div>
+            </div>
+
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sage-soft/90 text-sage-dark text-xs font-semibold tracking-wider uppercase mb-2 border border-sage-main/60">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage-medium animate-ping"></span>
+                Momen Spesial
+            </span>
+
+            <!-- Teks Status Loading Dinamis (Font Dancing Script) -->
+            <div class="h-14 flex items-center justify-center px-2">
+                <p id="loadingStatusText" class="font-script text-2xl sm:text-3xl text-sage-dark font-bold status-fade">
+                    Hai! Menyiapkan kejutan manis...
+                </p>
+            </div>
+
+            <!-- Bar Progress Horizontal (Font Quicksand) -->
+            <div class="w-full max-w-xs sm:max-w-sm mt-2">
+                <div class="flex justify-between items-center text-xs font-semibold text-sage-muted mb-1.5 px-1">
+                    <span>Memuat pesona</span>
+                    <span id="progressPercent" class="font-bold text-sage-dark tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/85 rounded-full overflow-hidden p-0.5 border border-sage-main/50 shadow-inner">
+                    <div id="progressBar" 
+                         class="h-full rounded-full transition-all duration-150 ease-out relative overflow-hidden"
+                         style="width: 0%; background: linear-gradient(90deg, #A8D5BA 0%, #7BB896 80%, #E5C17B 100%);">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/55 to-transparent animate-shimmer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FASE 2: TAMPILAN UTAMA (KARTU POTRET WANITA SPESIAL)                  -->
+    <!-- ===================================================================== -->
+    <main id="mainReveal" class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 reveal-stage">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 max-w-lg w-full shadow-xl relative overflow-hidden">
+            
+            <!-- Header Kartu dengan Dancing Script -->
+            <div class="text-center mb-6 relative z-10">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sage-soft/90 border border-sage-main/60 text-sage-dark text-xs font-semibold tracking-wider uppercase mb-2">
+                    <span>Kejutan Kecil Untukmu</span>
+                </div>
+                <h1 class="font-script text-4xl sm:text-5xl font-bold text-sage-dark tracking-normal">
+                    Untuk Julia
+                </h1>
+            </div>
+
+            <!-- Bingkai Foto Tetap (julia.png) -->
+            <div class="relative mx-auto w-64 sm:w-72 mb-7 animate-float">
+                <div class="p-2.5 rounded-3xl bg-gradient-to-br from-white via-sage-soft to-sage-main sage-glow relative">
+                    <div class="relative rounded-2xl overflow-hidden bg-sage-dark/95 aspect-[3/4] shadow-inner group">
+                        
+                        <!-- Letakkan file foto tetap bernama julia.png di folder yang sama -->
+                        <img id="specialPortrait"
+                             src="julia.png"
+                             alt="Potret Wanita Spesial"
+                             class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105" />
+
+                        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                            <div class="w-1/2 h-full bg-gradient-to-r from-transparent via-white/25 to-transparent animate-shimmer"></div>
+                        </div>
+
+                        <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-sage-dark/50 via-sage-dark/15 to-transparent pointer-events-none"></div>
+
+                        <div class="absolute bottom-3 inset-x-3 flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/85 backdrop-blur-md border border-sage-main/50 shadow-sm">
+                            <span class="text-xs font-semibold text-sage-dark flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-sage-medium animate-pulse"></span>
+                                Wanita Bahagia
+                            </span>
+                            <svg class="w-4 h-4 text-sage-medium" viewBox="0 0 24 24" fill="#A8D5BA" stroke="#5D8D71" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Isi Pesan (Kombinasi Dancing Script untuk Kutipan + Quicksand untuk Isi Pesan) -->
+            <div class="text-center space-y-3 px-1 sm:px-3 relative z-10">
+                <p class="font-script text-2xl sm:text-3xl font-semibold text-sage-dark leading-snug">
+                    “Di antara banyaknya hal indah di dunia, kehadiran dan senyummu selalu menjadi alasan sederhana yang membuat hari terasa lebih hangat.”
+                </p>
+                <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-sage-main to-transparent mx-auto my-2"></div>
+                <p class="font-sans text-sm sm:text-[15px] text-sage-muted leading-relaxed font-medium">
+                    Terima kasih sudah menjadi sosok yang semangat, penuh percaya diri, dan selalu mendukung di setiap langkah. Semoga diberikan kesehatan yang paripurna, umur yang panjang, rezeki yang berkah melimpah, dan semoga hal hal baik selalu menyertaimu Julia. Terima Kasih 🤗
+                </p>
+            </div>
+
+            <!-- Panel Tombol Kontrol (Font Quicksand) -->
+            <div class="mt-8 pt-5 border-t border-sage-main/30 flex flex-wrap items-center justify-center gap-2.5 relative z-10">
+                <button id="replayBtn" type="button"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sage-main hover:bg-sage-medium text-sage-dark hover:text-white font-semibold text-xs sm:text-sm shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer">
+                    <span>Putar Ulang Animasi</span>
+                </button>
+
+                <button id="effectToggleBtn" type="button"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/90 hover:bg-sage-soft text-sage-dark border border-sage-main/60 font-semibold text-xs sm:text-sm shadow-sm transition-all duration-200 active:scale-95 cursor-pointer">
+                    <span id="effectModeLabel">Efek: Kelopak & Kilau</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="relative z-10 py-4 text-center text-xs font-medium text-sage-muted/80">
+        Dibuat dengan penuh ketulusan &bull; Nuansa Sage Green <span class="font-bold text-sage-dark">#A8D5BA</span>
+    </footer>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const preloader = document.getElementById('preloader');
+            const mainReveal = document.getElementById('mainReveal');
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+            const ringPercentBadge = document.getElementById('ringPercentBadge');
+            const circularProgressRing = document.getElementById('circularProgressRing');
+            const loadingStatusText = document.getElementById('loadingStatusText');
+            const replayBtn = document.getElementById('replayBtn');
+            const effectToggleBtn = document.getElementById('effectToggleBtn');
+            const effectModeLabel = document.getElementById('effectModeLabel');
+
+            const ringCircumference = 2 * Math.PI * 54;
+            circularProgressRing.style.strokeDasharray = `${ringCircumference}`;
+            circularProgressRing.style.strokeDashoffset = `${ringCircumference}`;
+
+            const statusMessages = [
+                { threshold: 0, text: "Hai! Menyiapkan kejutan manis..." },
+                { threshold: 28, text: "Merangkai senyum terindah..." },
+                { threshold: 60, text: "Menambahkan sentuhan hangat..." },
+                { threshold: 85, text: "Hampir siap menampilkan sosok istimewa..." }
+            ];
+
+            let currentStatusIndex = -1;
+            let loadingInterval = null;
+
+            function updateLoadingStatus(percent) {
+                let targetIndex = 0;
+                for (let i = statusMessages.length - 1; i >= 0; i--) {
+                    if (percent >= statusMessages[i].threshold) {
+                        targetIndex = i;
+                        break;
+                    }
+                }
+                if (targetIndex !== currentStatusIndex) {
+                    currentStatusIndex = targetIndex;
+                    loadingStatusText.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingStatusText.textContent = statusMessages[targetIndex].text;
+                        loadingStatusText.style.opacity = '1';
+                    }, 150);
+                }
+            }
+
+            function startLoadingSequence() {
+                if (loadingInterval) clearInterval(loadingInterval);
+                currentStatusIndex = -1;
+                preloader.classList.remove('preloader-hidden');
+                mainReveal.classList.remove('is-visible');
+
+                let progress = 0;
+                progressBar.style.width = '0%';
+                progressPercent.textContent = '0%';
+                ringPercentBadge.textContent = '0%';
+                circularProgressRing.style.strokeDashoffset = `${ringCircumference}`;
+                updateLoadingStatus(0);
+
+                loadingInterval = setInterval(() => {
+                    let increment = 1.25;
+                    if (progress > 35 && progress < 70) increment = 0.85;
+                    else if (progress >= 92) increment = 0.75;
+
+                    progress = Math.min(100, progress + increment);
+                    const roundedProgress = Math.floor(progress);
+
+                    progressBar.style.width = `${progress}%`;
+                    progressPercent.textContent = `${roundedProgress}%`;
+                    ringPercentBadge.textContent = `${roundedProgress}%`;
+                    
+                    const offset = ringCircumference - (progress / 100) * ringCircumference;
+                    circularProgressRing.style.strokeDashoffset = `${offset}`;
+                    updateLoadingStatus(roundedProgress);
+
+                    if (progress >= 100) {
+                        clearInterval(loadingInterval);
+                        setTimeout(() => {
+                            preloader.classList.add('preloader-hidden');
+                            setTimeout(() => {
+                                mainReveal.classList.add('is-visible');
+                                burstParticles();
+                            }, 350);
+                        }, 500);
+                    }
+                }, 42);
+            }
+
+            replayBtn.addEventListener('click', startLoadingSequence);
+
+            // Sistem Partikel Canvas
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let effectMode = 0;
+            const effectModes = [
+                { name: 'Efek: Kelopak & Kilau', count: 34 },
+                { name: 'Efek: Kilau Cahaya', count: 42 },
+                { name: 'Efek: Hening', count: 10 }
+            ];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class SageParticle {
+                constructor(isBurst = false) { this.reset(isBurst); }
+                reset(isBurst = false) {
+                    this.x = isBurst ? canvas.width / 2 + (Math.random() - 0.5) * 160 : Math.random() * canvas.width;
+                    this.y = isBurst ? canvas.height / 2 + (Math.random() - 0.5) * 160 : Math.random() * canvas.height;
+                    this.size = Math.random() * 6 + 3;
+                    this.speedY = isBurst ? (Math.random() - 0.5) * 2.5 : -(Math.random() * 0.55 + 0.2);
+                    this.speedX = (Math.random() - 0.5) * 0.7;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.spin = (Math.random() - 0.5) * 0.025;
+                    this.opacity = Math.random() * 0.55 + 0.25;
+                    this.type = effectMode === 1 ? 'sparkle' : (Math.random() > 0.45 ? 'petal' : 'sparkle');
+                    const palette = ['#A8D5BA', '#88B89B', '#D5EDE0', '#FFFFFF'];
+                    this.color = palette[Math.floor(Math.random() * palette.length)];
+                }
+                update() {
+                    this.x += this.speedX + Math.sin(this.angle) * 0.3;
+                    this.y += this.speedY;
+                    this.angle += this.spin;
+                    if (Math.abs(this.speedY) > 0.9) {
+                        this.speedY *= 0.97;
+                        this.speedX *= 0.97;
+                    }
+                    if (this.y < -20) { this.y = canvas.height + 20; this.x = Math.random() * canvas.width; }
+                    else if (this.y > canvas.height + 20) { this.y = -20; this.x = Math.random() * canvas.width; }
+                    if (this.x < -20) this.x = canvas.width + 20;
+                    if (this.x > canvas.width + 20) this.x = -20;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.angle);
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    if (this.type === 'petal') {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -this.size);
+                        ctx.quadraticCurveTo(this.size * 0.9, 0, 0, this.size);
+                        ctx.quadraticCurveTo(-this.size * 0.9, 0, 0, -this.size);
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, this.size * 0.45, 0, Math.PI * 2);
+                        ctx.shadowBlur = 8;
+                        ctx.shadowColor = '#A8D5BA';
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                const count = effectModes[effectMode].count;
+                for (let i = 0; i < count; i++) particles.push(new SageParticle(false));
+            }
+
+            function burstParticles() {
+                if (effectMode === 2) return;
+                for (let i = 0; i < 14; i++) particles.push(new SageParticle(true));
+                if (particles.length > 60) particles.splice(0, particles.length - 60);
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+                requestAnimationFrame(animateParticles);
+            }
+
+            effectToggleBtn.addEventListener('click', () => {
+                effectMode = (effectMode + 1) % effectModes.length;
+                effectModeLabel.textContent = effectModes[effectMode].name;
+                initParticles();
+            });
+
+            initParticles();
+            animateParticles();
+            startLoadingSequence();
+        });
+    </script>
+</body>
+</html>
